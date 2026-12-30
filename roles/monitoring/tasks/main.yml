@@ -1,0 +1,56 @@
+- name: Create monitoring directories
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    mode: '0755'
+  loop:
+    - /opt/monitoring
+    - /opt/monitoring/prometheus
+    - /opt/monitoring/prometheus/config
+    - /opt/monitoring/grafana
+
+- name: Create Grafana data directory
+  ansible.builtin.file:
+    path: /opt/monitoring/grafana/data
+    state: directory
+    owner: '472'
+    group: '472'
+    mode: '0755'
+
+- name: Create Prometheus data directory
+  ansible.builtin.file:
+    path: /opt/monitoring/prometheus/data
+    state: directory
+    owner: '65534'
+    group: '65534'
+    mode: '0755'
+
+- name: Create Grafana provisioning directory
+  ansible.builtin.file:
+    path: /opt/monitoring/grafana/provisioning/datasources
+    state: directory
+    mode: '0755'
+
+- name: Deploy Grafana datasource config
+  ansible.builtin.template:
+    src: datasources.yml.j2
+    dest: /opt/monitoring/grafana/provisioning/datasources/datasource.yml
+    mode: '0644'
+
+- name: Deploy Prometheus config
+  ansible.builtin.template:
+    src: prometheus.yml.j2
+    dest: /opt/monitoring/prometheus/config/prometheus.yml
+    mode: '0644'
+  notify: Reload prometheus
+
+- name: Create monitoring compose file
+  ansible.builtin.template:
+    src: compose.yaml.j2
+    dest: /opt/monitoring/compose.yaml
+    mode: '0644'
+
+- name: Start monitoring containers
+  community.docker.docker_compose_v2:
+    project_src: /opt/monitoring
+    state: present

@@ -1,0 +1,23 @@
+- name: Create forgejo directories
+  ansible.builtin.file:
+    path: "{{ item.path }}"
+    state: directory
+    owner: "{{ item.owner | default('root') }}"
+    group: "{{ item.group | default('root') }}"
+    mode: "{{ item.mode | default('0755') }}"
+  loop:
+    - { path: /opt/forgejo }
+    - { path: /opt/forgejo/data, owner: '1000', group: '1000' }
+    - { path: /mnt/lab-data/forgejo }
+    - { path: /mnt/lab-data/forgejo/git, owner: '1000', group: '1000' }
+
+- name: Create forgejo compose file
+  ansible.builtin.template:
+    src: compose.yaml.j2
+    dest: /opt/forgejo/compose.yaml
+    mode: '0644'
+
+- name: Start forgejo container
+  community.docker.docker_compose_v2:
+    project_src: /opt/forgejo
+    state: present

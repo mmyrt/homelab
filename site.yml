@@ -1,0 +1,23 @@
+- name: Basic setup
+  hosts: homelab
+  force_handlers: true
+  become: true
+
+  roles:
+    - docker
+    - exporters
+
+- name: Serb tasks
+  hosts: serb
+
+  roles:
+    - nginx
+    - adguardhome
+    - monitoring
+
+- name: X220 tasks
+  hosts: X220
+
+  roles:
+    - forgejo
+    - immich

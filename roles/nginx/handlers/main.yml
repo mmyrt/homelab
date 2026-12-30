@@ -1,0 +1,4 @@
+- name: Reload nginx
+  community.docker.docker_container_exec:
+    container: nginx
+    command: sh -c "nginx -t && nginx -s reload"

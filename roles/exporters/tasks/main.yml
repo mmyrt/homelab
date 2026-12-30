@@ -1,0 +1,19 @@
+- name: Create exporters directories
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    mode: '0755'
+  loop:
+    - /opt/exporters
+    - /opt/exporters/node_exporter
+
+- name: Create exporters compose files
+  ansible.builtin.template:
+    src: compose.yaml.j2
+    dest: /opt/exporters/compose.yaml
+    mode: '0644'
+
+- name: Start exporters containers
+  community.docker.docker_compose_v2:
+    project_src: /opt/exporters
+    state: present

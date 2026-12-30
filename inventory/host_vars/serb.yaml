@@ -1,0 +1,13 @@
+nginx_services:
+  - name: grafana
+    domain: grafana.home
+    upstream: http://100.116.163.20:3000
+  - name: immich
+    domain: immich.home
+    upstream: http://100.87.43.57:2283
+  - name: adguardhome
+    domain: adguard.home
+    upstream: http://100.116.163.20:8080
+  - name: forgejo
+    domain: forgejo.home
+    upstream: http://100.87.43.57:3000
